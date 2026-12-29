@@ -64,7 +64,7 @@ nav button.on{color:var(--ac);font-weight:600}nav svg{width:22px;height:22px;fil
 </nav>
 <script>
 // ===== معلومات التطبيق وسجل التحديثات (يُحدَّث مع كل تعديل: ارفع APP_VERSION وأضف عنصرًا جديدًا أول CHANGELOG) =====
-const APP_VERSION='1.10.3';
+const APP_VERSION='1.10.4';
 const FEATURES=[
 ['قوائم مصاريف غير محدودة بأيقونة ولون ووصف وملاحظات، مع أرشفة وتثبيت ونسخ','Unlimited expense lists with icon, color, description and notes; archive, pin and duplicate'],
 ['مصروفات بعملات الدينار العراقي والدولار واليورو بمجاميع مستقلة لكل عملة دون خلط','Expenses in IQD, USD and EUR with a separate total for each currency, never mixed'],
@@ -82,6 +82,7 @@ const FEATURES=[
 ['صفحة «حول» بإصدار التطبيق والحقوق والإضافات الأخيرة','An “About” page with the app version, copyright and recent additions']];
 const FEATURES_V='1.8.0';
 const CHANGELOG=[
+{v:'1.10.4',d:'2026-12-29',ar:['تشخيص أوضح لتسجيل الدخول عبر Google: رسالة فورية عند الضغط وإظهار رمز أي خطأ','تنبيه عند فتح التطبيق من رابط مشروع Firebase قديم، وإصلاح اختيار نطاق الدخول'],en:['Clearer Google sign-in diagnostics: instant feedback on tap and the code of any error','Warning when the app is opened from an old Firebase project link, and a fix to the sign-in domain choice']},
 {v:'1.10.3',d:'2026-12-29',ar:['إصلاح خطأ تسجيل الدخول عبر Google (auth/cancelled-popup-request) بمنع تكرار الطلب عند الضغط المتكرر'],en:['Fixed the Google sign-in error (auth/cancelled-popup-request) by ignoring repeated taps while a request is pending']},
 {v:'1.10.2',d:'2026-12-17',ar:['ربط التطبيق بمشروع Firebase جديد باسم «دفتري»'],en:['Connected the app to a new Firebase project named “Daftari”']},
 {v:'1.10.1',d:'2026-12-17',ar:['إصلاح تسجيل الدخول عبر Google عند فتح التطبيق من الشاشة الرئيسية (خطأ «The requested action is invalid»)','استخدام نطاق الاستضافة نفسه لتسجيل الدخول، ورسائل أوضح لأخطاء Google'],en:['Fixed Google sign-in when the app is opened from the home screen (“The requested action is invalid” error)','Sign-in now uses the hosting domain itself, with clearer Google error messages']},
@@ -232,13 +233,13 @@ const AM={'auth/popup-blocked':'النافذة المنبثقة محجوبة','a
 async function fbInit(){if(!FB_READY)return;
 const B='https://www.gstatic.com/firebasejs/10.14.1/';
 const[app,auth,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-const cfg={...FIREBASE_CONFIG},hh=location.hostname;if(AUTH_DOMAIN)cfg.authDomain=AUTH_DOMAIN;else if(/\.(web\.app|firebaseapp\.com)$/.test(hh))cfg.authDomain=hh;const a=app.initializeApp(cfg);if(APPCHECK_SITE_KEY){const ac=await import(B+'firebase-app-check.js');ac.initializeAppCheck(a,{provider:new ac.ReCaptchaV3Provider(APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}let db0;try{db0=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db0=fs.getFirestore(a)}FB={auth,fs,au:auth.getAuth(a),db:db0};auth.getRedirectResult(FB.au).catch(x=>toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+(x.code?' ('+x.code+')':''),6000));
+const cfg={...FIREBASE_CONFIG},hh=location.hostname;if(AUTH_DOMAIN)cfg.authDomain=AUTH_DOMAIN;else if([FIREBASE_CONFIG.projectId+'.web.app',FIREBASE_CONFIG.projectId+'.firebaseapp.com'].includes(hh))cfg.authDomain=hh;const a=app.initializeApp(cfg);if(APPCHECK_SITE_KEY){const ac=await import(B+'firebase-app-check.js');ac.initializeAppCheck(a,{provider:new ac.ReCaptchaV3Provider(APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}let db0;try{db0=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db0=fs.getFirestore(a)}FB={auth,fs,au:auth.getAuth(a),db:db0};auth.getRedirectResult(FB.au).catch(x=>toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+(x.code?' ('+x.code+')':''),6000));
 auth.onAuthStateChanged(FB.au,async u=>{stopSync();USER=u;MK=null;KR=null;KRDONE=false;V.rk=null;FBERR='';if(!u)LASTPW='';KEY='myexp_v1_'+(u?u.uid:'anon');loadS();AUTHREADY=true;render();if(u){await ensureProfile(u);try{await loadKR();if(KR){try{MK=await kget(u.uid)}catch(e){}}if(!MK&&LASTPW){await silentKeys(LASTPW);if(MK)LASTPW=''}}catch(e){FBERR=e&&e.code==='permission-denied'?'تعذر حفظ مفاتيح التشفير: قواعد Firestore غير محدّثة. انشر ملف firestore.rules الأحدث ثم أعد تحميل الصفحة':'تعذر إعداد مفاتيح التشفير. تحقق من الاتصال وحاول مرة أخرى'}render()}})}
 async function ensureProfile(u){const{fs,db}=FB,r=fs.doc(db,'users',u.uid);
 try{const x=await fs.getDoc(r);if(x.exists())await fs.updateDoc(r,{lastLoginAt:fs.serverTimestamp()});else await fs.setDoc(r,{email:u.email||'',displayName:u.displayName||'',createdAt:fs.serverTimestamp(),lastLoginAt:fs.serverTimestamp(),encryptionVersion:0})}
 catch(e){toast('تعذر حفظ الملف الشخصي. تحقق من نشر قواعد Firestore')}}
 function authView(){const m=V.am||'login';const T={login:'تسجيل الدخول',signup:'حساب جديد',reset:'استعادة كلمة المرور'};
-return `<div style="text-align:center;margin:6px 0 14px"><img src="${ICON()}" alt="" style="width:84px;height:84px;border-radius:20px"><div style="font-weight:600;margin-top:8px">دفتري - Daftari</div></div><h1>${T[m]}</h1>${FBERR?`<div class="card" style="color:var(--danger)">${esc(FBERR)}</div>`:''}<div class="card"><label style="margin-top:0">البريد الإلكتروني</label><input id="au-e" type="email" dir="ltr" autocomplete="email">
+return `<div style="text-align:center;margin:6px 0 14px"><img src="${ICON()}" alt="" style="width:84px;height:84px;border-radius:20px"><div style="font-weight:600;margin-top:8px">دفتري - Daftari</div></div>${hostWarn()}<h1>${T[m]}</h1>${FBERR?`<div class="card" style="color:var(--danger)">${esc(FBERR)}</div>`:''}<div class="card"><label style="margin-top:0">البريد الإلكتروني</label><input id="au-e" type="email" dir="ltr" autocomplete="email">
 ${m!=='reset'?`<label>كلمة المرور</label><input id="au-p" type="password" dir="ltr" autocomplete="${m==='login'?'current-password':'new-password'}">`:''}
 ${m==='signup'?`<label>تأكيد كلمة المرور</label><input id="au-p2" type="password" dir="ltr" autocomplete="new-password"><p class="mute">8 أحرف على الأقل. تُشفَّر بياناتك تلقائيًا بكلمة مرورك. إذا نسيتها وأعدت تعيينها فلن يستطيع أحد استعادة بياناتك إلا بنسخة احتياطية سبق أن صدّرتها.</p>`:''}
 <div class="btns"><button class="btn grow" data-act="authGo">${m==='reset'?'إرسال رابط الاستعادة':T[m]}</button></div></div>
@@ -255,11 +256,11 @@ try{if(m==='reset'){await auth.sendPasswordResetEmail(au,e);return toast('إن �
 if(m==='signup'){if(p.length<8)return toast('كلمة المرور 8 أحرف على الأقل');if(p!==$('#au-p2').value)return toast('كلمتا المرور غير متطابقتين');const c=await auth.createUserWithEmailAndPassword(au,e,p);try{await auth.sendEmailVerification(c.user);LASTMAIL=Date.now();toast(L('أُرسل رابط التحقق إلى بريدك','Verification link sent to your email'),4000)}catch(x2){toast(mailErr(x2),5000)}}
 else await auth.signInWithEmailAndPassword(au,e,p)}catch(x){toast(AM[x.code]||'تعذر إكمال العملية')}},
 async google(){if(GBUSY)return;if(inApp())return toast(L('افتح الرابط في Safari أو Chrome لتسجيل الدخول عبر Google','Open the link in Safari or Chrome to sign in with Google'),6000);
-GBUSY=true;setTimeout(()=>{GBUSY=false},45000);FRESH=true;try{sessionStorage.setItem('myexp_fresh','1')}catch(e){}const p=new FB.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-try{if(isStandalone())await FB.auth.signInWithRedirect(FB.au,p);else await FB.auth.signInWithPopup(FB.au,p)}
+GBUSY=true;setTimeout(()=>{GBUSY=false},45000);toast(L('جاري فتح Google…','Opening Google…'),2500);FRESH=true;try{sessionStorage.setItem('myexp_fresh','1')}catch(e){}let p;
+try{p=new FB.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});if(isStandalone())await FB.auth.signInWithRedirect(FB.au,p);else await FB.auth.signInWithPopup(FB.au,p)}
 catch(x){if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment'){try{await FB.auth.signInWithRedirect(FB.au,p);return}catch(y){x=y}}
 if(x.code==='auth/cancelled-popup-request')toast(L('أُلغي الطلب. اضغط مرة واحدة فقط وانتظر فتح نافذة Google','Request cancelled. Tap once and wait for the Google window'),5000);
-else toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+(x.code?' ('+x.code+')':''),6000)}finally{GBUSY=false}},
+else toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+' ('+(x.code||String(x&&x.message||x))+')',7000)}finally{GBUSY=false}},
 async resetPw(){try{await FB.auth.sendPasswordResetEmail(FB.au,USER.email);toast('أُرسل رابط تغيير كلمة المرور')}catch(x){toast(AM[x.code]||'حاول لاحقًا')}},
 logout:()=>FB.auth.signOut(FB.au)});
 // ===== التشفير من طرف العميل (E2EE) =====
@@ -799,6 +800,7 @@ return `<div style="text-align:center;margin:8px 0 18px"><img src="${ICON()}" al
 <h2>${L('الإضافات الأخيرة','Recent additions')}</h2><div class="card"><div class="mute" style="margin-bottom:6px"><b class="num">${c.v}</b>${c.d?` · <span class="num">${fd(c.d)}</span>`:''}</div><ul class="ft">${(en?c.en:c.ar).map(t=>`<li>${t}</li>`).join('')}</ul></div>`}
 // ===== التحقق من البريد وصفحة حسابي =====
 let GBUSY=false;
+function hostWarn(){const h=location.hostname,pid=FIREBASE_CONFIG.projectId;if(/\.(web\.app|firebaseapp\.com)$/.test(h)&&h!==pid+'.web.app'&&h!==pid+'.firebaseapp.com')return `<div class="alert">⚠ ${L('هذا الرابط يتبع مشروع Firebase آخر','This link belongs to another Firebase project')} (<span class="num">${esc(h)}</span>). ${L('افتح الرابط الجديد:','Open the new link:')} <b class="num">https://${pid}.web.app</b></div>`;return ''}
 const isStandalone=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const inApp=()=>/FBAN|FBAV|Instagram|Snapchat|TikTok|MicroMessenger|\bLine\/|; wv\)/i.test(navigator.userAgent);
 const REQUIRE_VERIFY=true,VERIFY_FROM='2026-12-17T00:00:00Z'; // الحسابات المنشأة قبل هذا التاريخ لا تُمنع من الدخول
