@@ -64,7 +64,7 @@ nav button.on{color:var(--ac);font-weight:600}nav svg{width:22px;height:22px;fil
 </nav>
 <script>
 // ===== معلومات التطبيق وسجل التحديثات (يُحدَّث مع كل تعديل: ارفع APP_VERSION وأضف عنصرًا جديدًا أول CHANGELOG) =====
-const APP_VERSION='1.10.2';
+const APP_VERSION='1.10.3';
 const FEATURES=[
 ['قوائم مصاريف غير محدودة بأيقونة ولون ووصف وملاحظات، مع أرشفة وتثبيت ونسخ','Unlimited expense lists with icon, color, description and notes; archive, pin and duplicate'],
 ['مصروفات بعملات الدينار العراقي والدولار واليورو بمجاميع مستقلة لكل عملة دون خلط','Expenses in IQD, USD and EUR with a separate total for each currency, never mixed'],
@@ -82,6 +82,7 @@ const FEATURES=[
 ['صفحة «حول» بإصدار التطبيق والحقوق والإضافات الأخيرة','An “About” page with the app version, copyright and recent additions']];
 const FEATURES_V='1.8.0';
 const CHANGELOG=[
+{v:'1.10.3',d:'2026-12-29',ar:['إصلاح خطأ تسجيل الدخول عبر Google (auth/cancelled-popup-request) بمنع تكرار الطلب عند الضغط المتكرر'],en:['Fixed the Google sign-in error (auth/cancelled-popup-request) by ignoring repeated taps while a request is pending']},
 {v:'1.10.2',d:'2026-12-17',ar:['ربط التطبيق بمشروع Firebase جديد باسم «دفتري»'],en:['Connected the app to a new Firebase project named “Daftari”']},
 {v:'1.10.1',d:'2026-12-17',ar:['إصلاح تسجيل الدخول عبر Google عند فتح التطبيق من الشاشة الرئيسية (خطأ «The requested action is invalid»)','استخدام نطاق الاستضافة نفسه لتسجيل الدخول، ورسائل أوضح لأخطاء Google'],en:['Fixed Google sign-in when the app is opened from the home screen (“The requested action is invalid” error)','Sign-in now uses the hosting domain itself, with clearer Google error messages']},
 {v:'1.10.0',d:'2026-12-17',f:1,ar:['قسم «حسابي» في المزيد: معلومات الحساب وعدد الأجهزة المربوطة والنشطة وملخص بياناتك','تحقق فعلي من البريد: الحساب الجديد لا يدخل التطبيق قبل تفعيل البريد فعلًا','رسائل أوضح عند تعذر إرسال رابط التفعيل، وانتظار 60 ثانية بين كل إعادة إرسال'],en:['“My account” in More: account info, linked and active devices, and a summary of your data','Real email verification: a new account cannot enter the app before the email is actually verified','Clearer messages when the verification email cannot be sent, with a 60-second wait between resends']},
@@ -253,11 +254,12 @@ async authGo(){const e=$('#au-e').value.trim(),p=($('#au-p')||{}).value||'',m=V.
 try{if(m==='reset'){await auth.sendPasswordResetEmail(au,e);return toast('إن كان البريد مسجّلًا فقد أُرسل رابط الاستعادة')}
 if(m==='signup'){if(p.length<8)return toast('كلمة المرور 8 أحرف على الأقل');if(p!==$('#au-p2').value)return toast('كلمتا المرور غير متطابقتين');const c=await auth.createUserWithEmailAndPassword(au,e,p);try{await auth.sendEmailVerification(c.user);LASTMAIL=Date.now();toast(L('أُرسل رابط التحقق إلى بريدك','Verification link sent to your email'),4000)}catch(x2){toast(mailErr(x2),5000)}}
 else await auth.signInWithEmailAndPassword(au,e,p)}catch(x){toast(AM[x.code]||'تعذر إكمال العملية')}},
-async google(){if(inApp())return toast(L('افتح الرابط في Safari أو Chrome لتسجيل الدخول عبر Google','Open the link in Safari or Chrome to sign in with Google'),6000);
-FRESH=true;try{sessionStorage.setItem('myexp_fresh','1')}catch(e){}const p=new FB.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+async google(){if(GBUSY)return;if(inApp())return toast(L('افتح الرابط في Safari أو Chrome لتسجيل الدخول عبر Google','Open the link in Safari or Chrome to sign in with Google'),6000);
+GBUSY=true;setTimeout(()=>{GBUSY=false},45000);FRESH=true;try{sessionStorage.setItem('myexp_fresh','1')}catch(e){}const p=new FB.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
 try{if(isStandalone())await FB.auth.signInWithRedirect(FB.au,p);else await FB.auth.signInWithPopup(FB.au,p)}
 catch(x){if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment'){try{await FB.auth.signInWithRedirect(FB.au,p);return}catch(y){x=y}}
-toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+(x.code?' ('+x.code+')':''),6000)}},
+if(x.code==='auth/cancelled-popup-request')toast(L('أُلغي الطلب. اضغط مرة واحدة فقط وانتظر فتح نافذة Google','Request cancelled. Tap once and wait for the Google window'),5000);
+else toast((AM[x.code]||'تعذر تسجيل الدخول عبر Google')+(x.code?' ('+x.code+')':''),6000)}finally{GBUSY=false}},
 async resetPw(){try{await FB.auth.sendPasswordResetEmail(FB.au,USER.email);toast('أُرسل رابط تغيير كلمة المرور')}catch(x){toast(AM[x.code]||'حاول لاحقًا')}},
 logout:()=>FB.auth.signOut(FB.au)});
 // ===== التشفير من طرف العميل (E2EE) =====
@@ -796,6 +798,7 @@ return `<div style="text-align:center;margin:8px 0 18px"><img src="${ICON()}" al
 <h2>${L('مميزات التطبيق','App features')}</h2><div class="card"><ul class="ft">${allFeatures(en).map(t=>`<li>${t}</li>`).join('')}</ul></div>
 <h2>${L('الإضافات الأخيرة','Recent additions')}</h2><div class="card"><div class="mute" style="margin-bottom:6px"><b class="num">${c.v}</b>${c.d?` · <span class="num">${fd(c.d)}</span>`:''}</div><ul class="ft">${(en?c.en:c.ar).map(t=>`<li>${t}</li>`).join('')}</ul></div>`}
 // ===== التحقق من البريد وصفحة حسابي =====
+let GBUSY=false;
 const isStandalone=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const inApp=()=>/FBAN|FBAV|Instagram|Snapchat|TikTok|MicroMessenger|\bLine\/|; wv\)/i.test(navigator.userAgent);
 const REQUIRE_VERIFY=true,VERIFY_FROM='2026-12-17T00:00:00Z'; // الحسابات المنشأة قبل هذا التاريخ لا تُمنع من الدخول
