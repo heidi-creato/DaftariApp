@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});addEventListener('unhandledrejection',function(e){var r=e.reason;__errs.push('rejection: '+(r&&typeof r==='object'?[r.name,r.code,r.message,r.stack?String(r.stack).split('\n').slice(0,2).join(' <- '):''].filter(function(x){return x!==undefined&&x!==''}).join(' | '):String(r)))})</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0019be">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -64,7 +66,7 @@ nav button.on{color:var(--ac);font-weight:600}nav svg{width:22px;height:22px;fil
 </nav>
 <script>
 // ===== معلومات التطبيق وسجل التحديثات (يُحدَّث مع كل تعديل: ارفع APP_VERSION وأضف عنصرًا جديدًا أول CHANGELOG) =====
-const APP_VERSION='1.10.5';
+const APP_VERSION='1.10.6';
 const FEATURES=[
 ['قوائم مصاريف غير محدودة بأيقونة ولون ووصف وملاحظات، مع أرشفة وتثبيت ونسخ','Unlimited expense lists with icon, color, description and notes; archive, pin and duplicate'],
 ['مصروفات بعملات الدينار العراقي والدولار واليورو بمجاميع مستقلة لكل عملة دون خلط','Expenses in IQD, USD and EUR with a separate total for each currency, never mixed'],
@@ -82,6 +84,7 @@ const FEATURES=[
 ['صفحة «حول» بإصدار التطبيق والحقوق والإضافات الأخيرة','An “About” page with the app version, copyright and recent additions']];
 const FEATURES_V='1.8.0';
 const CHANGELOG=[
+{v:'1.10.6',d:'2026-12-29',ar:['شاشة «تشخيص» تعرض سجل الأخطاء بتفاصيلها (نوع الخطأ والرسالة والمكان)','رسائل الأخطاء على شاشة الدخول أوضح'],en:['The Diagnostics screen now lists errors with details (type, message and location)','Clearer error messages on the sign-in screen']},
 {v:'1.10.5',d:'2026-12-29',ar:['شاشة الدخول تعرض رقم الإصدار وزر «تشخيص» لمعرفة سبب مشاكل تسجيل الدخول','زر Google يتغير إلى «جاري فتح Google…» عند الضغط، وأي خطأ غير متوقع يظهر برسالة'],en:['The sign-in screen shows the app version and a “Diagnostics” button to find sign-in problems','The Google button changes to “Opening Google…” when tapped, and unexpected errors now show a message']},
 {v:'1.10.4',d:'2026-12-29',ar:['تشخيص أوضح لتسجيل الدخول عبر Google: رسالة فورية عند الضغط وإظهار رمز أي خطأ','تنبيه عند فتح التطبيق من رابط مشروع Firebase قديم، وإصلاح اختيار نطاق الدخول'],en:['Clearer Google sign-in diagnostics: instant feedback on tap and the code of any error','Warning when the app is opened from an old Firebase project link, and a fix to the sign-in domain choice']},
 {v:'1.10.3',d:'2026-12-29',ar:['إصلاح خطأ تسجيل الدخول عبر Google (auth/cancelled-popup-request) بمنع تكرار الطلب عند الضغط المتكرر'],en:['Fixed the Google sign-in error (auth/cancelled-popup-request) by ignoring repeated taps while a request is pending']},
@@ -834,9 +837,9 @@ try{const q=await FB.fs.getDocs(FB.fs.collection(FB.db,'users',USER.uid,'devices
 for(const d of q.docs){try{const x=await dec(d.data().encryptedPayload,'devices',d.id);if(x.r){end++;continue}n++;if(t0-x.s<30*864e5)act++}catch(e){}}
 const e2=$('#acdev');if(e2)e2.innerHTML=T(`<span class="num">${n}</span> ${L('مربوط','linked')} · <span class="num">${act}</span> ${L('نشط خلال 30 يومًا','active in 30 days')}${end?` · <span class="num">${end}</span> ${L('منتهية','ended')}`:''}`)}
 catch(e){const e2=$('#acdev');if(e2)e2.textContent=T(L('تعذر التحميل','Could not load'))}}
-Object.assign(A,{diag:()=>sheet(`<h1>${L('تشخيص','Diagnostics')}</h1><div class="card" style="font-size:13px;line-height:1.8;direction:ltr;text-align:left;word-break:break-all">Version: ${APP_VERSION}<br>URL: ${esc(location.href)}<br>authDomain: ${esc(AUTHDOM||FIREBASE_CONFIG.authDomain)}<br>project: ${esc(FIREBASE_CONFIG.projectId)}<br>Firebase loaded: ${FB?'yes':'NO'}${FBERR?'<br>Error: '+esc(FBERR):''}<br>Standalone: ${isStandalone()}<br>In-app browser: ${inApp()}<br>Online: ${navigator.onLine}<br>UA: ${esc(navigator.userAgent)}</div><div class="btns"><button class="btn sec grow" data-act="close">${L('إغلاق','Close')}</button></div>`)});
-window.addEventListener('error',e=>{try{if(!USER)toast('⚠ '+(e.message||'error'),6000)}catch(_){}});
-window.addEventListener('unhandledrejection',e=>{try{if(!USER)toast('⚠ '+((e.reason&&(e.reason.code||e.reason.message))||'error'),6000)}catch(_){}});
+Object.assign(A,{diag:()=>sheet(`<h1>${L('تشخيص','Diagnostics')}</h1><div class="card" style="font-size:13px;line-height:1.8;direction:ltr;text-align:left;word-break:break-all">Version: ${APP_VERSION}<br>URL: ${esc(location.href)}<br>authDomain: ${esc(AUTHDOM||FIREBASE_CONFIG.authDomain)}<br>project: ${esc(FIREBASE_CONFIG.projectId)}<br>Firebase loaded: ${FB?'yes':'NO'}${FBERR?'<br>Error: '+esc(FBERR):''}<br>Standalone: ${isStandalone()}<br>In-app browser: ${inApp()}<br>Online: ${navigator.onLine}<br>UA: ${esc(navigator.userAgent)}<br><b>Errors:</b><br>${(window.__errs||[]).length?(window.__errs||[]).slice(-8).reverse().map(x=>esc(x)).join('<br>'):'none'}</div><div class="btns"><button class="btn sec grow" data-act="close">${L('إغلاق','Close')}</button></div>`)});
+window.addEventListener('error',e=>{try{if(!USER)toast('⚠ '+L('خطأ','Error')+': '+String(e.message||'').slice(0,60)+' — '+L('افتح «تشخيص»','open Diagnostics'),6000)}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{if(!USER){const r=e.reason;toast('⚠ '+((r&&(r.name||r.code||r.message))||'error')+' — '+L('افتح «تشخيص»','open Diagnostics'),6000)}}catch(_){}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){V.tab=n.dataset.nav;V.list=null;V.todo=null;V.ip=null;V.gs='';V.arch=false;render();return}const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='lq'){V.q=e.target.value;const p=e.target.selectionStart;render();const x=$('#lq');x.focus();x.setSelectionRange(p,p)}if(i==='eq'){V.eq=e.target.value;const p=e.target.selectionStart;render();const x=$('#eq');x.focus();x.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='lsort'){V.sort=e.target.value;render()}if(i==='esort'){V.esort=e.target.value;render()}if(i==='theme'){S.settings.theme=e.target.value;save();applyTheme()}if(i==='dcur'){S.settings.cur=e.target.value;save()}});
